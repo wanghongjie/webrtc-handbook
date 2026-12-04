@@ -1,0 +1,1588 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="在 Rephone Security 项目（相机端 App + flutter-webrtc-server 信令服务）中边做边写的 WebRTC 学习笔记与踩坑记录">
+      
+      
+        <meta name="author" content="wanghongjie">
+      
+      
+        <link rel="canonical" href="https://wanghongjie.github.io/webrtc-handbook/12-ICE%E5%BA%95%E5%B1%82%E7%A9%BF%E9%80%8F%E4%B8%8E%E9%80%89%E8%B7%AF/">
+      
+      
+        <link rel="prev" href="../11-T41%E6%91%84%E5%83%8F%E5%A4%B4LAN%E7%9B%B4%E8%BF%9E%E5%AE%9E%E8%B7%B5/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>12 · ICE底层穿透与选路 - WebRTC 伴随手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#12-ice" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="WebRTC 伴随手册" class="md-header__button md-logo" aria-label="WebRTC 伴随手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            WebRTC 伴随手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              12 · ICE底层穿透与选路
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="WebRTC 伴随手册" class="md-nav__button md-logo" aria-label="WebRTC 伴随手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    WebRTC 伴随手册
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-WebRTC-%E5%9F%BA%E7%A1%80%E6%A6%82%E5%BF%B5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 · WebRTC 基础概念
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-WebRTC-%E6%9C%AF%E8%AF%AD%E9%80%9F%E6%9F%A5%E8%A1%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02 · 术语速查表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-%E9%9F%B3%E8%A7%86%E9%A2%91%E4%B8%8E%E5%AA%92%E4%BD%93%E5%9F%BA%E7%A1%80/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03 · 音视频与媒体基础
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-%E4%BF%A1%E4%BB%A4%E4%B8%8E%E8%BF%9E%E6%8E%A5%E5%BB%BA%E7%AB%8B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04 · 信令与连接建立
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-%E7%8A%B6%E6%80%81%E6%9C%BA%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05 · 状态机与生命周期
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-%E9%A1%B9%E7%9B%AE%E4%BB%A3%E7%A0%81%E5%9C%B0%E5%9B%BE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06 · 项目代码地图
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-%E9%97%AE%E9%A2%98%E4%B8%8E%E5%9D%91%E4%BD%8D%E8%AE%B0%E5%BD%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    07 · 问题与坑位记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-%E5%AA%92%E4%BD%93%E6%B5%81%E4%B8%8E%E6%B8%B2%E6%9F%93%E9%93%BE%E8%B7%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    08 · 媒体流与渲染链路
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-%E9%87%87%E9%9B%86%E7%AB%AF%E4%B8%8E%E6%95%B0%E6%8D%AE%E6%A0%BC%E5%BC%8F%E7%BA%A6%E5%AE%9A/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    09 · 采集端与数据格式约定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-%E5%BB%BA%E9%93%BE%E5%8D%8F%E8%AE%AE%E7%B2%BE%E8%AF%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10 · 建链协议精读
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-T41%E6%91%84%E5%83%8F%E5%A4%B4LAN%E7%9B%B4%E8%BF%9E%E5%AE%9E%E8%B7%B5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11 · T41摄像头LAN直连实践
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 · ICE底层穿透与选路
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 · ICE底层穿透与选路
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#120" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.0 三个常见困惑（本章回答的问题）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#121-iceservers-dart-map-sdk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1 iceServers 的跨层穿透：Dart Map → 原生 SDK 对象
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.1 iceServers 的跨层穿透：Dart Map → 原生 SDK 对象">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1211-dart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1.1 Dart 层：原样透传，不解析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1212-androidconstraintsmap-iceserver-rtcconfiguration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1.2 Android：ConstraintsMap → IceServer → RTCConfiguration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1213-ios-rtciceserver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1.3 iOS：等价的 RTCIceServer 解析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1214-iceservers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1.4 iceServers 为空时发生了什么
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#122-trickle-ice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2 候选上报：Trickle ICE 的回调桥接
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.2 候选上报：Trickle ICE 的回调桥接">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1221-setlocaldescription" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2.1 触发时机：setLocalDescription() 后
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1222-dart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2.2 每产生一个候选就回调一次（原生 → Dart → 业务）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1223" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2.3 对端收到候选后
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#123" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.3 连通性检查：从候选到"可用路径"
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.3 连通性检查：从候选到&#34;可用路径&#34;">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1231-check-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.3.1 check list 的动态构建
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1232" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.3.2 候选对优先级（决定先检查谁）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1233-stun-binding-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.3.3 检查动作：STUN Binding Request
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#124-nomination" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.4 Nomination（提名）：最终选定哪对地址
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#125-nominated-pair-dtls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.5 媒体何时开始发送：nominated pair + DTLS 完成
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.5 媒体何时开始发送：nominated pair + DTLS 完成">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1251" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.5.1 可观测的状态映射
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1252" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.5.2 异步候选到达导致的后续切换
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#126" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.6 一次建链的完整时间线（把本章串起来）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        对应本项目（索引）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        待填充清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#120" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.0 三个常见困惑（本章回答的问题）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#121-iceservers-dart-map-sdk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1 iceServers 的跨层穿透：Dart Map → 原生 SDK 对象
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.1 iceServers 的跨层穿透：Dart Map → 原生 SDK 对象">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1211-dart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1.1 Dart 层：原样透传，不解析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1212-androidconstraintsmap-iceserver-rtcconfiguration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1.2 Android：ConstraintsMap → IceServer → RTCConfiguration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1213-ios-rtciceserver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1.3 iOS：等价的 RTCIceServer 解析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1214-iceservers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1.4 iceServers 为空时发生了什么
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#122-trickle-ice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2 候选上报：Trickle ICE 的回调桥接
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.2 候选上报：Trickle ICE 的回调桥接">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1221-setlocaldescription" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2.1 触发时机：setLocalDescription() 后
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1222-dart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2.2 每产生一个候选就回调一次（原生 → Dart → 业务）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1223" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2.3 对端收到候选后
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#123" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.3 连通性检查：从候选到"可用路径"
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.3 连通性检查：从候选到&#34;可用路径&#34;">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1231-check-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.3.1 check list 的动态构建
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1232" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.3.2 候选对优先级（决定先检查谁）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1233-stun-binding-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.3.3 检查动作：STUN Binding Request
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#124-nomination" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.4 Nomination（提名）：最终选定哪对地址
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#125-nominated-pair-dtls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.5 媒体何时开始发送：nominated pair + DTLS 完成
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="12.5 媒体何时开始发送：nominated pair + DTLS 完成">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1251" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.5.1 可观测的状态映射
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1252" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.5.2 异步候选到达导致的后续切换
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#126" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.6 一次建链的完整时间线（把本章串起来）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        对应本项目（索引）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        待填充清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="12-ice">12 ICE 底层穿透与选路：配置怎么下传、候选怎么上报、地址怎么选<a class="headerlink" href="#12-ice" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>状态：🟢 已填充（2026-12-04） ｜ 难度：★★★☆☆
+本章要解决的问题：<strong>前几章讲了 iceServers 要配、候选要交换、DTLS 要握手；但"配置从 Dart 怎么传到原生""候选产生后怎么通知对端""几对候选同时可用时到底选哪条路、何时开始发数据"这三件事没讲透。本章补这座桥。</strong>
+前置阅读：<code>01</code> §1.6（网络穿越）、<code>04</code> §4.3（ICE 与候选交换）、<code>10</code> §10.5（ICE 在 SDP 中的落点）。<strong>本章不重复 STUN/TURN 报文格式与 SDP 字段</strong>，只补跨层实现与决策机制。</p>
+</blockquote>
+<hr />
+<h2 id="120">12.0 三个常见困惑（本章回答的问题）<a class="headerlink" href="#120" title="Permanent link">&para;</a></h2>
+<p>学完前几章后，小白通常卡在这三个点上：</p>
+<ol>
+<li><strong>"我在 Dart 里写了 <code>iceServers</code>，它到底怎么变成 native 的配置？"</strong> → §12.1</li>
+<li><strong>"候选是异步产生的，谁在什么时候把它发给对方？"</strong> → §12.2</li>
+<li><strong>"host/srflx/relay 都通了，最终用哪条？什么时候开始真正传视频？"</strong> → §12.3~§12.5</li>
+</ol>
+<p>这三个问题的共同答案是：<strong>Dart 层只负责"配置入口"和"事件出口"，中间的决策全在 libwebrtc（C++）内部按状态机和优先级自动完成。</strong></p>
+<hr />
+<h2 id="121-iceservers-dart-map-sdk">12.1 iceServers 的跨层穿透：Dart Map → 原生 SDK 对象<a class="headerlink" href="#121-iceservers-dart-map-sdk" title="Permanent link">&para;</a></h2>
+<h3 id="1211-dart">12.1.1 Dart 层：原样透传，不解析<a class="headerlink" href="#1211-dart" title="Permanent link">&para;</a></h3>
+<p><code>flutter_webrtc</code> 的 <code>createPeerConnection()</code> 只是把 Map 塞进 MethodChannel：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// flutter_webrtc-1.6.0/lib/src/native/factory_impl.dart:32-52</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">Future</span><span class="o">&lt;</span><span class="n">RTCPeerConnection</span><span class="o">&gt;</span><span class="w"> </span><span class="n">createPeerConnection</span><span class="p">(</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="n">Map</span><span class="o">&lt;</span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="kt">dynamic</span><span class="o">&gt;</span><span class="w"> </span><span class="n">configuration</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="p">[</span><span class="n">Map</span><span class="o">&lt;</span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="kt">dynamic</span><span class="o">&gt;</span><span class="w"> </span><span class="n">constraints</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{}])</span><span class="w"> </span><span class="kd">async</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="kd">var</span><span class="w"> </span><span class="n">defaultConstraints</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="kt">dynamic</span><span class="o">&gt;</span><span class="p">{</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="s1">'mandatory'</span><span class="o">:</span><span class="w"> </span><span class="p">{},</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="s1">'optional'</span><span class="o">:</span><span class="w"> </span><span class="p">[{</span><span class="s1">'DtlsSrtpKeyAgreement'</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}],</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="p">};</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="kd">final</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">WebRTC</span><span class="p">.</span><span class="n">invokeMethod</span><span class="p">(</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="s1">'createPeerConnection'</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="o">&lt;</span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="kt">dynamic</span><span class="o">&gt;</span><span class="p">{</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">      </span><span class="s1">'configuration'</span><span class="o">:</span><span class="w"> </span><span class="n">configuration</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">      </span><span class="s1">'constraints'</span><span class="o">:</span><span class="w"> </span><span class="n">constraints</span><span class="p">.</span><span class="n">isEmpty</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">defaultConstraints</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">constraints</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span><span class="p">);</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span><span class="kt">String</span><span class="w"> </span><span class="n">peerConnectionId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">response</span><span class="p">[</span><span class="s1">'peerConnectionId'</span><span class="p">];</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">RTCPeerConnectionNative</span><span class="p">(</span><span class="n">peerConnectionId</span><span class="p">,</span><span class="w"> </span><span class="n">configuration</span><span class="p">);</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">}</span>
+</code></pre></div>
+<p>注意两个细节：</p>
+<ul>
+<li><strong>第二个参数是媒体约束，不传也有默认值</strong>：<code>constraints</code> 里放的是 <code>DtlsSrtpKeyAgreement</code> 这类建链选项；不传时 Dart 层会补上默认约束再下传。</li>
+<li><strong><code>configuration</code> 原样透传</strong>：Dart 不会去读 <code>iceServers</code> 里的任何字段，解析完全在原生侧。</li>
+</ul>
+<h3 id="1212-androidconstraintsmap-iceserver-rtcconfiguration">12.1.2 Android：<code>ConstraintsMap</code> → <code>IceServer</code> → <code>RTCConfiguration</code><a class="headerlink" href="#1212-androidconstraintsmap-iceserver-rtcconfiguration" title="Permanent link">&para;</a></h3>
+<p>原生收到 MethodChannel 调用后：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">// MethodCallHandlerImpl.java:466-475</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">case</span><span class="w"> </span><span class="s">"createPeerConnection"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="o">&gt;</span><span class="w"> </span><span class="n">constraints</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">call</span><span class="p">.</span><span class="na">argument</span><span class="p">(</span><span class="s">"constraints"</span><span class="p">);</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="o">&gt;</span><span class="w"> </span><span class="n">configuration</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">call</span><span class="p">.</span><span class="na">argument</span><span class="p">(</span><span class="s">"configuration"</span><span class="p">);</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">peerConnectionId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">peerConnectionInit</span><span class="p">(</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">      </span><span class="k">new</span><span class="w"> </span><span class="n">ConstraintsMap</span><span class="p">(</span><span class="n">configuration</span><span class="p">),</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ConstraintsMap</span><span class="p">(</span><span class="n">constraints</span><span class="p">));</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="p">...</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">}</span>
+</code></pre></div>
+<p><code>parseRTCConfiguration()</code> 从 Map 里取 <code>iceServers</code> 数组，<code>createIceServers()</code> 逐项解析：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">// MethodCallHandlerImpl.java:1241-1290（节选）</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">IceServer</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">createIceServers</span><span class="p">(</span><span class="n">ConstraintsArray</span><span class="w"> </span><span class="n">iceServersArray</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">iceServersArray</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">iceServersArray</span><span class="p">.</span><span class="na">size</span><span class="p">();</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="n">List</span><span class="o">&lt;</span><span class="n">IceServer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">iceServers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">size</span><span class="p">);</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">size</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="n">ConstraintsMap</span><span class="w"> </span><span class="n">iceServerMap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">iceServersArray</span><span class="p">.</span><span class="na">getMap</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="kt">boolean</span><span class="w"> </span><span class="n">hasUsernameAndCredential</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">        </span><span class="n">iceServerMap</span><span class="p">.</span><span class="na">hasKey</span><span class="p">(</span><span class="s">"username"</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">iceServerMap</span><span class="p">.</span><span class="na">hasKey</span><span class="p">(</span><span class="s">"credential"</span><span class="p">);</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">iceServerMap</span><span class="p">.</span><span class="na">hasKey</span><span class="p">(</span><span class="s">"url"</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w">                 </span><span class="c1">// 非标准单 URL</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">      </span><span class="p">...</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">iceServerMap</span><span class="p">.</span><span class="na">hasKey</span><span class="p">(</span><span class="s">"urls"</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w">         </span><span class="c1">// 标准：字符串或数组</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">      </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">iceServerMap</span><span class="p">.</span><span class="na">getType</span><span class="p">(</span><span class="s">"urls"</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="n">String</span><span class="p">:</span><span class="w"> </span><span class="p">...</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="n">Array</span><span class="p">:</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">          </span><span class="n">ConstraintsArray</span><span class="w"> </span><span class="n">urls</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">iceServerMap</span><span class="p">.</span><span class="na">getArray</span><span class="p">(</span><span class="s">"urls"</span><span class="p">);</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">          </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">urlsList</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayList</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">          </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">urls</span><span class="p">.</span><span class="na">size</span><span class="p">();</span><span class="w"> </span><span class="n">j</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="n">urlsList</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">urls</span><span class="p">.</span><span class="na">getString</span><span class="p">(</span><span class="n">j</span><span class="p">));</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">          </span><span class="n">Builder</span><span class="w"> </span><span class="n">builder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">IceServer</span><span class="p">.</span><span class="na">builder</span><span class="p">(</span><span class="n">urlsList</span><span class="p">);</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">          </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">hasUsernameAndCredential</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">            </span><span class="n">builder</span><span class="p">.</span><span class="na">setUsername</span><span class="p">(</span><span class="n">iceServerMap</span><span class="p">.</span><span class="na">getString</span><span class="p">(</span><span class="s">"username"</span><span class="p">))</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">                   </span><span class="p">.</span><span class="na">setPassword</span><span class="p">(</span><span class="n">iceServerMap</span><span class="p">.</span><span class="na">getString</span><span class="p">(</span><span class="s">"credential"</span><span class="p">));</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">          </span><span class="p">}</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="w">          </span><span class="n">iceServers</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="n">builder</span><span class="p">.</span><span class="na">createIceServer</span><span class="p">());</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="w">          </span><span class="k">break</span><span class="p">;</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">iceServers</span><span class="p">;</span>
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a><span class="p">}</span>
+</code></pre></div>
+<p>产出 <code>new RTCConfiguration(iceServers)</code>（<code>:1300</code>），再叠加 <code>iceTransportPolicy</code>、<code>sdpSemantics</code> 等键，最终交给 <code>mFactory.createPeerConnection(conf, ..., observer)</code>（<code>:1533-1537</code>），进入 <code>org.webrtc.PeerConnectionFactory</code> 的 JNI，由 libwebrtc 的 <code>PortAllocator</code> 决定是否为其分配 STUN/TURN 端口。</p>
+<p><strong>关键</strong>：<code>IceServer</code> 只 carry <code>urls</code> / <code>username</code> / <code>credential</code>，<strong>没有任何本地 IP 字段</strong>。LAN 地址不是从这里解析出来的。</p>
+<h3 id="1213-ios-rtciceserver">12.1.3 iOS：等价的 <code>RTCIceServer</code> 解析<a class="headerlink" href="#1213-ios-rtciceserver" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">// FlutterWebRTCPlugin.m:2023-2051</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="p">-</span> <span class="p">(</span><span class="n">RTCIceServer</span><span class="o">*</span><span class="p">)</span><span class="nf">RTCIceServer:</span><span class="p">(</span><span class="kt">id</span><span class="p">)</span><span class="nv">json</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">[</span><span class="n">json</span><span class="w"> </span><span class="n">isKindOfClass</span><span class="o">:</span><span class="p">[</span><span class="bp">NSDictionary</span><span class="w"> </span><span class="k">class</span><span class="p">]])</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">nil</span><span class="p">;</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="bp">NSArray</span><span class="o">&lt;</span><span class="bp">NSString</span><span class="o">*&gt;*</span><span class="w"> </span><span class="n">urls</span><span class="p">;</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">([</span><span class="n">json</span><span class="p">[</span><span class="s">@"url"</span><span class="p">]</span><span class="w"> </span><span class="n">isKindOfClass</span><span class="o">:</span><span class="p">[</span><span class="bp">NSString</span><span class="w"> </span><span class="k">class</span><span class="p">]])</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="n">urls</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="l">@[</span><span class="w"> </span><span class="n">json</span><span class="p">[</span><span class="s">@"url"</span><span class="p">]</span><span class="w"> </span><span class="l">]</span><span class="p">;</span><span class="w">                 </span><span class="c1">// 非标准 url 兼容</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">([</span><span class="n">json</span><span class="p">[</span><span class="s">@"urls"</span><span class="p">]</span><span class="w"> </span><span class="n">isKindOfClass</span><span class="o">:</span><span class="p">[</span><span class="bp">NSString</span><span class="w"> </span><span class="k">class</span><span class="p">]])</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="n">urls</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="l">@[</span><span class="w"> </span><span class="n">json</span><span class="p">[</span><span class="s">@"urls"</span><span class="p">]</span><span class="w"> </span><span class="l">]</span><span class="p">;</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">    </span><span class="n">urls</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="bp">NSArray</span><span class="o">*</span><span class="p">)</span><span class="n">json</span><span class="p">[</span><span class="s">@"urls"</span><span class="p">];</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">json</span><span class="p">[</span><span class="s">@"username"</span><span class="p">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nil</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">json</span><span class="p">[</span><span class="s">@"credential"</span><span class="p">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nil</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">[[</span><span class="n">RTCIceServer</span><span class="w"> </span><span class="n">alloc</span><span class="p">]</span><span class="w"> </span><span class="n">initWithURLStrings</span><span class="o">:</span><span class="n">urls</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">                                           </span><span class="nl">username</span><span class="p">:</span><span class="n">json</span><span class="p">[</span><span class="s">@"username"</span><span class="p">]</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">                                         </span><span class="nl">credential</span><span class="p">:</span><span class="n">json</span><span class="p">[</span><span class="s">@"credential"</span><span class="p">]];</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">[[</span><span class="n">RTCIceServer</span><span class="w"> </span><span class="n">alloc</span><span class="p">]</span><span class="w"> </span><span class="n">initWithURLStrings</span><span class="o">:</span><span class="n">urls</span><span class="p">];</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="p">}</span>
+</code></pre></div>
+<p><code>RTCConfiguration:</code>（<code>:2053</code> 起）遍历 <code>json[@"iceServers"]</code> 数组逐个转换，赋给 <code>config.iceServers</code>。两平台语义一致。</p>
+<h3 id="1214-iceservers">12.1.4 <code>iceServers</code> 为空时发生了什么<a class="headerlink" href="#1214-iceservers" title="Permanent link">&para;</a></h3>
+<p><strong>什么都不会少</strong>——host candidate 照常产生。因为 host 候选来自枚举本机网卡（<code>getifaddrs()</code> / <code>NetworkInterface</code>），与 iceServers 无关；iceServers 只控制额外的 srflx（STUN）和 relay（TURN）探测是否启动。这正是 <code>11</code> 章 T41 LAN 直连"空配置也能通"的原因。</p>
+<hr />
+<h2 id="122-trickle-ice">12.2 候选上报：Trickle ICE 的回调桥接<a class="headerlink" href="#122-trickle-ice" title="Permanent link">&para;</a></h2>
+<p><code>04</code> §4.3.7 讲了 trickle ICE 的概念与乱序缓冲；这里补的是<strong>事件从 native 跑到 Dart 再到业务代码的那段路</strong>。</p>
+<h3 id="1221-setlocaldescription">12.2.1 触发时机：<code>setLocalDescription()</code> 后<a class="headerlink" href="#1221-setlocaldescription" title="Permanent link">&para;</a></h3>
+<p>ICE gathering 由 <code>setLocalDescription()</code> 触发（不是 <code>createOffer/createAnswer</code>）。三类候选并行产生：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>探测方式</th>
+<th>相对于 iceServers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>host</td>
+<td>直接读本机网卡 IP</td>
+<td>无关，<strong>总是产生</strong></td>
+</tr>
+<tr>
+<td>srflx</td>
+<td>向 STUN 发 <code>Binding Request</code> → 从 <code>XOR-MAPPED-ADDRESS</code> 拿公网地址</td>
+<td>需配置 STUN</td>
+</tr>
+<tr>
+<td>relay</td>
+<td>向 TURN 发 <code>Allocate</code> → 从 <code>XOR-RELAYED-ADDRESS</code> 拿中继地址</td>
+<td>需配置 TURN + 凭据</td>
+</tr>
+</tbody>
+</table>
+<p>报文格式见 <code>04</code> §4.3.4/§4.3.5，此处不重复。</p>
+<h3 id="1222-dart">12.2.2 每产生一个候选就回调一次（原生 → Dart → 业务）<a class="headerlink" href="#1222-dart" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">// PeerConnectionObserver.java:320-327</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nd">@Override</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">onIceCandidate</span><span class="p">(</span><span class="kd">final</span><span class="w"> </span><span class="n">IceCandidate</span><span class="w"> </span><span class="n">candidate</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="n">Log</span><span class="p">.</span><span class="na">d</span><span class="p">(</span><span class="n">TAG</span><span class="p">,</span><span class="w"> </span><span class="s">"onIceCandidate"</span><span class="p">);</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="n">ConstraintsMap</span><span class="w"> </span><span class="n">params</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ConstraintsMap</span><span class="p">();</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="n">params</span><span class="p">.</span><span class="na">putString</span><span class="p">(</span><span class="s">"event"</span><span class="p">,</span><span class="w"> </span><span class="s">"onCandidate"</span><span class="p">);</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="n">params</span><span class="p">.</span><span class="na">putMap</span><span class="p">(</span><span class="s">"candidate"</span><span class="p">,</span><span class="w"> </span><span class="n">candidateToMap</span><span class="p">(</span><span class="n">candidate</span><span class="p">));</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="n">sendEvent</span><span class="p">(</span><span class="n">params</span><span class="p">);</span><span class="w">                       </span><span class="c1">// EventChannel 发给 Dart</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1">// rtc_peerconnection_impl.dart:158-163</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">case</span><span class="w"> </span><span class="s1">'onCandidate'</span><span class="o">:</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="n">Map</span><span class="o">&lt;</span><span class="kt">dynamic</span><span class="p">,</span><span class="w"> </span><span class="kt">dynamic</span><span class="o">&gt;</span><span class="w"> </span><span class="n">cand</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">map</span><span class="p">[</span><span class="s1">'candidate'</span><span class="p">];</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="kd">var</span><span class="w"> </span><span class="n">candidate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">RTCIceCandidate</span><span class="p">(</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">      </span><span class="n">cand</span><span class="p">[</span><span class="s1">'candidate'</span><span class="p">],</span><span class="w"> </span><span class="n">cand</span><span class="p">[</span><span class="s1">'sdpMid'</span><span class="p">],</span><span class="w"> </span><span class="n">cand</span><span class="p">[</span><span class="s1">'sdpMLineIndex'</span><span class="p">]);</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="n">onIceCandidate</span><span class="o">?</span><span class="p">.</span><span class="n">call</span><span class="p">(</span><span class="n">candidate</span><span class="p">);</span><span class="w">         </span><span class="c1">// 业务层回调</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="k">break</span><span class="p">;</span>
+</code></pre></div>
+<p>业务层两条链路各自处理：</p>
+<ul>
+<li>云端：<code>signaling.dart</code> 的 <code>onIceCandidate</code> → <code>_send('candidate', {...})</code> → WS 经服务器转发给对端（服务端路由见 <code>04</code> §4.3.9）</li>
+<li>T41：<code>t41_camera_client.dart</code> 的 <code>onIceCandidate</code> → <code>POST /candidates</code> 给设备（见 <code>11</code> §11.3.2）</li>
+</ul>
+<p><strong>不等 gathering 完成</strong>——这就是 trickle。对应的状态回调 <code>onIceGatheringState</code>（<code>PeerConnectionObserver.java:366-372</code>）有 <code>new → gathering → complete</code> 三态，但两条链路都不依赖 <code>complete</code> 才发候选。</p>
+<h3 id="1223">12.2.3 对端收到候选后<a class="headerlink" href="#1223" title="Permanent link">&para;</a></h3>
+<p><code>addCandidate()</code> 把候选加入 check list，与本地候选配对，开始连通性检查（下节）。</p>
+<hr />
+<h2 id="123">12.3 连通性检查：从候选到"可用路径"<a class="headerlink" href="#123" title="Permanent link">&para;</a></h2>
+<h3 id="1231-check-list">12.3.1 check list 的动态构建<a class="headerlink" href="#1231-check-list" title="Permanent link">&para;</a></h3>
+<p>Trickle 下双方候选陆续到达，libwebrtc 维护一张<strong>检查表</strong>：</p>
+<ul>
+<li>本地每产生一个候选 → 与已知远端候选配对，加入检查表</li>
+<li>每收到一个远端候选 → 与已知本地候选配对，加入检查表</li>
+</ul>
+<p>所以<strong>只要有候选就开始检查</strong>，不需要等任何一方 gathering 完成。这是"边探测、边检查"的核心。</p>
+<h3 id="1232">12.3.2 候选对优先级（决定先检查谁）<a class="headerlink" href="#1232" title="Permanent link">&para;</a></h3>
+<p>单个候选的优先级由 RFC 8445 给出：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>priority = 2^24 × type_pref + 2^8 × local_pref + (256 - component_id)
+</code></pre></div>
+<p><code>type_pref</code> 推荐值（<code>04</code> §4.3.9 已列，此处对齐 RFC 8445）：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>type_pref</th>
+<th>直观含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>host</td>
+<td>126</td>
+<td>最高，直连最快</td>
+</tr>
+<tr>
+<td>prflx</td>
+<td>110</td>
+<td>对端反射地址（检查阶段副产物）</td>
+</tr>
+<tr>
+<td>srflx</td>
+<td>100</td>
+<td>经 NAT 反射</td>
+</tr>
+<tr>
+<td>relay</td>
+<td>0</td>
+<td>最低，经 TURN 中转，有带宽成本</td>
+</tr>
+</tbody>
+</table>
+<p>候选对（pair）的优先级再由双方的候选优先级组合算出。默认倾向：<code>host↔host</code> &gt; <code>host↔srflx</code> &gt; 任何含 <code>relay</code> 的 pair。所以<strong>T41 LAN 内即使配了 TURN，只要 host pair 通就不会走 relay</strong>。</p>
+<h3 id="1233-stun-binding-request">12.3.3 检查动作：STUN Binding Request<a class="headerlink" href="#1233-stun-binding-request" title="Permanent link">&para;</a></h3>
+<p>对检查表里的每个 pair，libwebrtc 发 <strong>ICE 专用的 STUN Binding Request</strong>（注意：是端到端的连通性探测，不是 12.2.1 里向 STUN 服务器问地址的那次），期望对方在同一 pair 上回 Success Response：</p>
+<ul>
+<li>通 → 标记为 <strong>valid pair</strong></li>
+<li>不通（超时/无响应）→ 放弃，检查下一个</li>
+</ul>
+<p>这一步是<strong>双向的</strong>：双方各自发起检查，一个 pair 要被双方确认可用才算数。</p>
+<hr />
+<h2 id="124-nomination">12.4 Nomination（提名）：最终选定哪对地址<a class="headerlink" href="#124-nomination" title="Permanent link">&para;</a></h2>
+<p>valid pairs 可能有多个，必须选一个作为最终通信路径。ICE 双方有角色：</p>
+<ul>
+<li><strong>controlling（掌控方）</strong>：负责从 valid pairs 里<strong>提名（nominate）</strong></li>
+<li><strong>controlled（被控方）</strong>：被动接受提名</li>
+</ul>
+<p>角色由 offer/answer 交换时的 <code>ice-lite</code> / tie-breaker 规则决定（两端都 full 实现时 winner 为 controlling）。注意这与 <code>10</code> §10.6.1 讲的 <strong>DTLS <code>a=setup</code> 角色</strong>是两回事——一个是选路，一个是握手谁先发 Hello。</p>
+<p>提名动作：controlling 方对选中的 pair 再发一次带 <strong><code>USE-CANDIDATE</code></strong> 属性的 Binding Request；对方确认后，这对候选成为 <strong>nominated pair</strong>，即最终数据通道。</p>
+<p>原生层在选定/切换 pair 时触发：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1">// PeerConnectionObserver.java:329-341</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nd">@Override</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">onSelectedCandidatePairChanged</span><span class="p">(</span><span class="n">CandidatePairChangeEvent</span><span class="w"> </span><span class="n">event</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="n">params</span><span class="p">.</span><span class="na">putString</span><span class="p">(</span><span class="s">"event"</span><span class="p">,</span><span class="w"> </span><span class="s">"onSelectedCandidatePairChanged"</span><span class="p">);</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="n">params</span><span class="p">.</span><span class="na">putMap</span><span class="p">(</span><span class="s">"candidate"</span><span class="p">,</span><span class="w"> </span><span class="p">...</span><span class="na">event</span><span class="p">.</span><span class="na">local</span><span class="p">...);</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span><span class="n">params</span><span class="p">.</span><span class="na">putMap</span><span class="p">(</span><span class="s">"candidate"</span><span class="p">,</span><span class="w"> </span><span class="p">...</span><span class="na">event</span><span class="p">.</span><span class="na">remote</span><span class="p">...);</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span><span class="n">params</span><span class="p">.</span><span class="na">putString</span><span class="p">(</span><span class="s">"reason"</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p">.</span><span class="na">reason</span><span class="p">);</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">  </span><span class="n">sendEvent</span><span class="p">(</span><span class="n">params</span><span class="p">);</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="p">}</span>
+</code></pre></div>
+<p>Dart 侧对应 <code>onSelectedCandidatePairChanged</code> 回调——这是"最终选中了哪对地址"的权威通知，本项目两条链路都未订阅，排查疑难选路问题时可以临时加上。</p>
+<hr />
+<h2 id="125-nominated-pair-dtls">12.5 媒体何时开始发送：nominated pair + DTLS 完成<a class="headerlink" href="#125-nominated-pair-dtls" title="Permanent link">&para;</a></h2>
+<p><strong>选定地址 ≠ 立刻能发视频</strong>。SRTP 媒体要等两个条件同时满足：</p>
+<ol>
+<li>nominated pair 确定（ICE 通路已选）</li>
+<li><strong>DTLS 握手在该 pair 上完成</strong>，派生出 SRTP 密钥（机制见 <code>10</code> §10.6）</li>
+</ol>
+<p>之后编码后的 H.264 才封装成 SRTP 包开始传输，<code>onTrack</code> 拿到轨并绑定 renderer，画面出现。</p>
+<h3 id="1251">12.5.1 可观测的状态映射<a class="headerlink" href="#1251" title="Permanent link">&para;</a></h3>
+<p><code>05</code> §5.3 列了 <code>iceConnectionState</code> 各值，这里补上它对应的 ICE/DTLS 里程碑：</p>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>ICE 内部发生了什么</th>
+<th>画面?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new</code></td>
+<td>候选已收集，尚未开始检查</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>checking</code></td>
+<td>check list 正在互发 Binding 检查</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>connected</code></td>
+<td>至少一个 nominated pair 可用 + DTLS 握手完成</td>
+<td><strong>是（首帧即将出现）</strong></td>
+</tr>
+<tr>
+<td><code>completed</code></td>
+<td>所有检查结束，候选集稳定（另一端 gathering 完成）</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>disconnected</code></td>
+<td>当前 pair 失效（WiFi 切换/网络中断）</td>
+<td>暂停/黑屏</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td>全部候选对检查失败</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>closed</code></td>
+<td>PC 已关闭</td>
+<td>否</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1">// rtc_peerconnection_impl.dart:154-157</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="k">case</span><span class="w"> </span><span class="s1">'iceConnectionState'</span><span class="o">:</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="n">_iceConnectionState</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">iceConnectionStateForString</span><span class="p">(</span><span class="n">map</span><span class="p">[</span><span class="s1">'state'</span><span class="p">]);</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="n">onIceConnectionState</span><span class="o">?</span><span class="p">.</span><span class="n">call</span><span class="p">(</span><span class="n">_iceConnectionState</span><span class="o">!</span><span class="p">);</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span><span class="k">break</span><span class="p">;</span>
+</code></pre></div>
+<p><code>T41CameraClient</code> 把收到 <code>RTCIceConnectionStateConnected</code> 作为 <code>T41ConnectionState.connected</code> 的判定点——与真实出流时刻一致。</p>
+<h3 id="1252">12.5.2 异步候选到达导致的后续切换<a class="headerlink" href="#1252" title="Permanent link">&para;</a></h3>
+<p><code>connected</code> 之后若又有更高优先级的 valid pair 出现（例如 relay 后才拿到 srflx），controlling 方可以<strong>重新提名</strong>，<code>onSelectedCandidatePairChanged</code> 触发，媒体无感切换（可能瞬时抖动），DTLS 会话延续，不需要重新协商 SDP。网络断开则进入 <code>disconnected</code>，上层（如 T41 客户端的退避重连）重建会话。</p>
+<hr />
+<h2 id="126">12.6 一次建链的完整时间线（把本章串起来）<a class="headerlink" href="#126" title="Permanent link">&para;</a></h2>
+<p>以 T41 LAN 直连为例（无 STUN/TURN，只有 host，1~2 秒出画面）：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>t0  App  createPeerConnection({'sdpSemantics':'unified-plan'})   → Dart Map 透传到原生（§12.1）
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>t1  App  setLocalDescription(answer)                            → 触发 ICE gathering（§12.2.1）
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>t2  App  onIceCandidate(host) → POST /candidates               → 原生回调穿透到设备（§12.2.2）
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>t3  设备 gather host candidate → App 轮询 /candidates 拿到      → addCandidate()（§12.2.3）
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>t4  双方 ICE connectivity checks（host↔host STUN Binding）      → valid pair（§12.3）
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>t5  controlling 方 USE-CANDIDATE 提名                          → nominated pair（§12.4）
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>t6  DTLS 握手 → SRTP 密钥派生                                   → iceConnectionState=connected（§12.5）
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>t7  H.264 RTP/SRTP 开始传输 → onTrack mid=stream-0/1 → 双画面显示（11 章 §11.4）
+</code></pre></div>
+<p>云端链路（手机↔手机）多了 STUN/TURN 分支，t2/t3 的候选经 WS 三跳转发（<code>04</code> §4.3.9），t4 的 pair 可能是 host↔srflx 或 relay↔relay，但 t5~t7 的机制完全相同。</p>
+<hr />
+<h2 id="_1">对应本项目（索引）<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<ul>
+<li>配置入口：<code>rephone-security/lib/services/signaling.dart</code> §4.0.3 的 <code>_iceServers</code>（Google STUN → TURN REST 凭据覆盖），<code>createPeerConnection({..._iceServers, ...{'sdpSemantics': sdpSemantics}}, _config)</code>（:641-644）</li>
+<li>T41 空配置：<code>rephone-security/lib/services/t41_camera_client.dart</code> 的 <code>createPeerConnection({'sdpSemantics': 'unified-plan'})</code>（:95-97）</li>
+<li>候选出口：<code>signaling.dart:717-737</code>（WS <code>_send('candidate')</code>）、<code>t41_camera_client.dart</code> 的 <code>_postLocalCandidate()</code>（POST /candidates）</li>
+<li>候选入口：<code>t41_camera_client.dart</code> 的 <code>/candidates</code> 轮询 + <code>addCandidate()</code>；<code>signaling.dart</code> 的 <code>onCandidate</code> 消息处理</li>
+<li>SDK 源码：<code>flutter_webrtc-1.6.0/lib/src/native/factory_impl.dart:32-52</code>、<code>rtc_peerconnection_impl.dart:154-163</code></li>
+<li>原生桥接：<code>android/.../MethodCallHandlerImpl.java:466-475, 1241-1300, 1529-1541</code>、<code>PeerConnectionObserver.java:320-341, 366-372</code>；<code>ios/.../FlutterWebRTCPlugin.m:2023-2101</code></li>
+<li>规范：RFC 8445（ICE：优先级 / check list / nomination / 角色）、RFC 5389（STUN Binding）、RFC 5766（TURN Allocate）、RFC 5764（DTLS-SRTP）</li>
+<li>关联章节：<code>01</code> §1.6（网络穿越）、<code>04</code> §4.3（ICE 与候选交换全貌）、<code>05</code> §5.3（状态机）、<code>10</code> §10.5-10.7（SDP 落点 / DTLS / SRTP）、<code>11</code>（T41 实践）</li>
+</ul>
+<h2 id="_2">待填充清单<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[x] 12.1 iceServers 跨层解析（Dart → Android/iOS → libwebrtc）</li>
+<li>[x] 12.2 Trickle ICE 回调桥接（native <code>onIceCandidate</code> → Dart → 业务层）</li>
+<li>[x] 12.3 连通性检查与候选对优先级</li>
+<li>[x] 12.4 nomination 与 controlling/controlled 角色</li>
+<li>[x] 12.5 媒体开始发送时机与状态映射</li>
+<li>[x] 12.6 完整时间线</li>
+<li>[ ] 补一次真实 <code>onSelectedCandidatePairChanged</code> 日志样例（host→srflx 切换）</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 WebRTC 伴随手册
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.top", "navigation.tracking", "content.code.copy", "content.code.annotate", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+      
+    
+  </body>
+</html>
