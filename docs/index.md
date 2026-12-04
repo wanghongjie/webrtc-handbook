@@ -31,7 +31,9 @@ webrtc-handbook/                      ← 本仓库根目录（电子书站点�
 │   ├── 07-问题与坑位记录.md    ← 【骨架+5条】踩坑仓库，随遇随记（P4 编码/发热待实测）
 │   ├── 08-媒体流与渲染链路.md  ← 【已填充】穿透 Native：stream/textureId/Surface/音视频消费/释放/截图链路
 │   ├── 09-采集端与数据格式约定.md ← 【已填充】采集→编码→RTP/SRTP、格式分层、addTrack 穿透、自研 VideoSink、两端约定清单
-│   └── 10-建链协议精读.md      ← 【已填充】SDP 逐字节/协商算法/ICE×SDP/DTLS/SRTP·FU-A、双端(libdatachannel×flutter_webrtc)对照、12 类协商故障
+│   ├── 10-建链协议精读.md      ← 【已填充】SDP 逐字节/协商算法/ICE×SDP/DTLS/SRTP·FU-A、双端(libdatachannel×flutter_webrtc)对照、12 类协商故障
+│   ├── 11-T41摄像头LAN直连实践.md ← 【已填充】设备 HTTP :8080 五端点、双 track 分流、空 iceServers、wtest V11 串口部署/启动、阶段演进
+│   └── 12-ICE底层穿透与选路.md  ← 【已填充】iceServers 跨层解析、Trickle ICE 回调桥接、连通性检查/优先级/nomination、媒体发送时机
 ├── mkdocs.yml                ← 电子书站点配置（MkDocs Material）
 ├── requirements.txt
 └── .github/workflows/pages.yml   ← 推 main 自动构建发布到 GitHub Pages
@@ -52,6 +54,9 @@ flowchart LR
     H --> I[09 采集端与数据格式约定]
     D -.想看协议字节与故障.-> J[10 建链协议精读]
     J -.SDP/RTP 基础回炉.-> E
+    J -.想知道配置/候选/选路的跨层实现.-> K[12 ICE底层穿透与选路]
+    D -.实操：设备不走云端.-> L[11 T41摄像头LAN直连实践]
+    L -.空 iceServers 的原因.-> K
 ```
 
 - 第 1 步：`01` → `02` → `06`，先"知道是什么 + 代码在哪"。
@@ -73,6 +78,8 @@ flowchart LR
 | 08 媒体流与渲染链路 | 🟢 已填充 | 2026-09-23 | 8.10 已补「截图链路 + 平台差异」；可补自建纹理的实践样例 |
 | 09 采集端与数据格式约定 | 🟢 已填充 | 2026-10-15 | 9.9 已补「自研 VideoSink 完整示例（`FrameTap`）」、9.10「`addTrack` 全链路穿透 + plan-b/unified-plan」、9.11「二进制三条通路对照」、9.2.1「原始 PCM 出口」；可补 simulcast/BWE 实测数据 |
 | 10 建链协议精读 | 🟢 主体已填充 | 2026-11-17 | 新章：SDP 逐行精读、协商算法与 PT 重编号、设备端(libdatachannel)×手机端(flutter_webrtc) API 对照、DTLS 角色踩坑、H264/FU-A 打包、12 类协商故障；待补 DTLS 失败日志样例与抓包 |
+| 11 T41摄像头LAN直连实践 | 🟢 已填充 | 2026-12-04 | 新章：设备 HTTP :8080 五端点、双 track/msid 分流、空 iceServers、wtest V11 串口部署/启动（已实测）；待补开机自启与阶段二 b1 |
+| 12 ICE底层穿透与选路 | 🟢 已填充 | 2026-12-04 | 新章：iceServers 跨层解析、Trickle ICE 回调桥接、checks/pair 优先级/nomination/角色、媒体发送时机与状态映射；待补 `onSelectedCandidatePairChanged` 日志样例 |
 
 图例：🟢 已填充 ｜ 🟡 部分填充 ｜ ⚪ 仅骨架
 

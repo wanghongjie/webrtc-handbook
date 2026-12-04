@@ -31,5 +31,7 @@
 | [`docs/08-媒体流与渲染链路.md`](docs/08-媒体流与渲染链路.md) | 穿透 Native：stream 创建、textureId↔Surface、音视频消费、截图链路（已填充） |
 | [`docs/09-采集端与数据格式约定.md`](docs/09-采集端与数据格式约定.md) | 采集→编码→RTP/SRTP、数据格式分层、采集端与渲染端的约定（已填充） |
 | [`docs/10-建链协议精读.md`](docs/10-建链协议精读.md) | SDP 逐行精读/协商算法/ICE×SDP/DTLS/SRTP、libdatachannel×flutter_webrtc 双端对照、12 类协商故障（已填充） |
+| [`docs/11-T41摄像头LAN直连实践.md`](docs/11-T41摄像头LAN直连实践.md) | T41 设备 LAN 直连：5 个 REST 信令端点、双 track 分流、空 iceServers、wtest V11 串口部署与启动、阶段演进（已填充） |
+| [`docs/12-ICE底层穿透与选路.md`](docs/12-ICE底层穿透与选路.md) | iceServers 跨层解析（Dart→原生）、Trickle ICE 回调桥接、连通性检查/候选对优先级/nomination、媒体发送时机（已填充） |
 
 > 说明：正文中提到的 `rephone-security` / `flutter-webrtc-server` 属私有项目代码，仅以路径提示形式出现，用于对齐你自己的项目；`04`/`05`/`06` 章引用的《监控端 WebRTC 信令连通逻辑》私有文档，其核心知识已于 2026-11-17 并入本书对应章节，原文档保留作一手完整时序参考。
