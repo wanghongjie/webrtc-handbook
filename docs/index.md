@@ -77,7 +77,7 @@ flowchart LR
 | 07 问题与坑位记录 | 🟡 骨架+5 条 | 2026-11-17 | 新增 3.5「信令层四条硬约定」排查套路；P5 已补相机抢占+释放顺序；P4 编码/发热待实测 |
 | 08 媒体流与渲染链路 | 🟢 已填充 | 2026-09-23 | 8.10 已补「截图链路 + 平台差异」；可补自建纹理的实践样例 |
 | 09 采集端与数据格式约定 | 🟢 已填充 | 2026-12-04 | 9.10 补 9.10.3「sender 与 PC 的三层 ID 关联」、9.10.4「为什么只存 sender 不存 receiver：双角色不对称」；可补 simulcast/BWE 实测数据 |
-| 10 建链协议精读 | 🟢 主体已填充 | 2026-11-17 | 新章：SDP 逐行精读、协商算法与 PT 重编号、设备端(libdatachannel)×手机端(flutter_webrtc) API 对照、DTLS 角色踩坑、H264/FU-A 打包、12 类协商故障；待补 DTLS 失败日志样例与抓包 |
+| 10 建链协议精读 | 🟢 主体已填充 | 2026-12-09 | 10.1.4 补「SDP 行→映射表→RTP 到达→onTrack 事件」因果链（SSRC/msid/mid 与 track/streams 概念）；待补 DTLS 失败日志样例与抓包 |
 | 11 T41摄像头LAN直连实践 | 🟢 已填充 | 2026-12-04 | 新章：设备 HTTP :8080 五端点、双 track/msid 分流、空 iceServers、wtest V11 串口部署/启动（已实测）；待补开机自启与阶段二 b1 |
 | 12 ICE底层穿透与选路 | 🟢 已填充 | 2026-12-04 | 新章：iceServers 跨层解析、Trickle ICE 回调桥接、checks/pair 优先级/nomination/角色、媒体发送时机与状态映射；待补 `onSelectedCandidatePairChanged` 日志样例 |
 
