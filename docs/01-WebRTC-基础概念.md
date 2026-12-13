@@ -197,6 +197,26 @@ _iceServers = { 'iceServers': [ { 'urls': ...turn... } ] };
 3. **"连上了"不代表"有画面"**
    `CallStateConnected`（信令层面 SDP 交换完）≠ ICE 通路已通 ≠ 第一帧已出。监控端常见：状态 Connected 但黑屏 → 大概率卡在 ③ ICE 或 ⑤ 首帧/解码。排查顺序见 `07-问题与坑位记录.md`。
 
+### 1.7.1 常见误解问答（学习过程中反复踩的认知坑）
+
+**Q：LAN 直连（如 T41 摄像头）为什么要配 STUN/TURN？**
+A：不用。`host` 候选直接读本机网卡 IP（`192.168.x.x`），同 WiFi 内两端直连即可。STUN 问的是"我的公网地址"，TURN 是"中继兜底"，两者都是为跨 NAT 准备的。详见 `11` 章 §11.5 与 `12` 章 §12.1.4。
+
+**Q：`iceServers` 里写了 IP 吗？它怎么知道我的内网地址？**
+A：`iceServers` 只有 STUN/TURN 的 `urls/username/credential`，**没有任何本地 IP**。内网地址是 ICE gathering 时枚举本机网卡独立得到的，与配置无关。详见 `12` 章 §12.1。
+
+**Q：`onTrack` 是每来一帧 RTP 就回调一次吗？**
+A：不是。它是"轨被创建并关联到流"时触发的**一次性事件**（T41 两条轨共触发两次）。之后持续到达的帧走 native 解码 → texture → 渲染，不再经过 Dart。详见 `10` 章 §10.1.4.2。
+
+**Q：一个 stream 有多条轨，`onTrack` 几次？renderer 显示哪条？**
+A：按轨回调（N 条轨 N 次），每次事件的 `streams[0]` 都指向同一个流；`RTCVideoRenderer` 固定取 `videoTracks.get(0)` 渲染——所以多路视频必须各用独立 msid（否则都显示第一条）。详见 `10` 章 §10.1.4.6/§10.1.4.7。
+
+**Q：视频渲染是 WebRTC SDK 做的吗？**
+A：SDK 负责"解码出帧 + 分发帧"，Flutter 项目里 **flutter_webrtc 插件**接住帧并转成 `textureId`，**Flutter 引擎**最终合成上屏。SDK 自带的 `EglRenderer` 等原生渲染器在 Flutter 链路里没用上。详见 `08` 章 §8.1.8。
+
+**Q：SDP 会被"解析成 `RTCTrackEvent`"吗？**
+A：不会。SDP 解析只建立映射表（SSRC→receiver、msid→stream、mid→transceiver）；RTP 包到达后按表找轨、发事件。详见 `10` 章 §10.1.4。
+
 ## 1.8 一张"心智地图"复习本章
 
 ```mermaid
