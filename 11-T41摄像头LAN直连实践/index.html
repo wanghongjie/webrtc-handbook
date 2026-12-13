@@ -1,0 +1,1581 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="在 Rephone Security 项目（相机端 App + flutter-webrtc-server 信令服务）中边做边写的 WebRTC 学习笔记与踩坑记录">
+      
+      
+        <meta name="author" content="wanghongjie">
+      
+      
+        <link rel="canonical" href="https://wanghongjie.github.io/webrtc-handbook/11-T41%E6%91%84%E5%83%8F%E5%A4%B4LAN%E7%9B%B4%E8%BF%9E%E5%AE%9E%E8%B7%B5/">
+      
+      
+        <link rel="prev" href="../10-%E5%BB%BA%E9%93%BE%E5%8D%8F%E8%AE%AE%E7%B2%BE%E8%AF%BB/">
+      
+      
+        <link rel="next" href="../12-ICE%E5%BA%95%E5%B1%82%E7%A9%BF%E9%80%8F%E4%B8%8E%E9%80%89%E8%B7%AF/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>11 · T41摄像头LAN直连实践 - WebRTC 伴随手册</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#11-t41-lan" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href=".." title="WebRTC 伴随手册" class="md-header__button md-logo" aria-label="WebRTC 伴随手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            WebRTC 伴随手册
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              11 · T41摄像头LAN直连实践
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="WebRTC 伴随手册" class="md-nav__button md-logo" aria-label="WebRTC 伴随手册" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    WebRTC 伴随手册
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-WebRTC-%E5%9F%BA%E7%A1%80%E6%A6%82%E5%BF%B5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 · WebRTC 基础概念
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-WebRTC-%E6%9C%AF%E8%AF%AD%E9%80%9F%E6%9F%A5%E8%A1%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02 · 术语速查表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-%E9%9F%B3%E8%A7%86%E9%A2%91%E4%B8%8E%E5%AA%92%E4%BD%93%E5%9F%BA%E7%A1%80/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03 · 音视频与媒体基础
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-%E4%BF%A1%E4%BB%A4%E4%B8%8E%E8%BF%9E%E6%8E%A5%E5%BB%BA%E7%AB%8B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04 · 信令与连接建立
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-%E7%8A%B6%E6%80%81%E6%9C%BA%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05 · 状态机与生命周期
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-%E9%A1%B9%E7%9B%AE%E4%BB%A3%E7%A0%81%E5%9C%B0%E5%9B%BE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06 · 项目代码地图
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-%E9%97%AE%E9%A2%98%E4%B8%8E%E5%9D%91%E4%BD%8D%E8%AE%B0%E5%BD%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    07 · 问题与坑位记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-%E5%AA%92%E4%BD%93%E6%B5%81%E4%B8%8E%E6%B8%B2%E6%9F%93%E9%93%BE%E8%B7%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    08 · 媒体流与渲染链路
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-%E9%87%87%E9%9B%86%E7%AB%AF%E4%B8%8E%E6%95%B0%E6%8D%AE%E6%A0%BC%E5%BC%8F%E7%BA%A6%E5%AE%9A/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    09 · 采集端与数据格式约定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-%E5%BB%BA%E9%93%BE%E5%8D%8F%E8%AE%AE%E7%B2%BE%E8%AF%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10 · 建链协议精读
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11 · T41摄像头LAN直连实践
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11 · T41摄像头LAN直连实践
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#110" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.0 为什么单独开一章：两条链路的本质差异
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#111" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.1 设备端现状（前提，不是本章实现内容）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#112-5-rest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.2 信令协议：5 个 REST 端点（唯一契约）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.2 信令协议：5 个 REST 端点（唯一契约）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1121" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.2.1 三个必须注意的坑
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1122-res" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.2.2 /res 为什么能零延迟切换
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#113-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.3 App 端实现：三个新文件 + 一行入口
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.3 App 端实现：三个新文件 + 一行入口">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1131" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.3.1 客户端会话状态机
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1132" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.3.2 候选上报的时序修正
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#114-ontrack-mid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.4 onTrack 按 mid 分流：主摄 / 副摄
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#115-t41-iceservers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.5 为什么 T41 链路的 iceServers 是空的
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#116-ios-android-http" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.6 iOS / Android 明文 HTTP 配置
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#117-wtest-v11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.7 设备部署与启动（wtest V11）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.7 设备部署与启动（wtest V11）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1171" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.7.1 状态判断
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1172" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.7.2 串口启动流程（已验证）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1173" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.7.3 固件校验
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1174" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.7.4 开机自启（尚未实现）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#118" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.8 已知限制与阶段演进
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        对应本项目（索引）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        待填充清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-ICE%E5%BA%95%E5%B1%82%E7%A9%BF%E9%80%8F%E4%B8%8E%E9%80%89%E8%B7%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 · ICE底层穿透与选路
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#110" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.0 为什么单独开一章：两条链路的本质差异
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#111" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.1 设备端现状（前提，不是本章实现内容）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#112-5-rest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.2 信令协议：5 个 REST 端点（唯一契约）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.2 信令协议：5 个 REST 端点（唯一契约）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1121" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.2.1 三个必须注意的坑
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1122-res" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.2.2 /res 为什么能零延迟切换
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#113-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.3 App 端实现：三个新文件 + 一行入口
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.3 App 端实现：三个新文件 + 一行入口">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1131" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.3.1 客户端会话状态机
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1132" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.3.2 候选上报的时序修正
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#114-ontrack-mid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.4 onTrack 按 mid 分流：主摄 / 副摄
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#115-t41-iceservers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.5 为什么 T41 链路的 iceServers 是空的
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#116-ios-android-http" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.6 iOS / Android 明文 HTTP 配置
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#117-wtest-v11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.7 设备部署与启动（wtest V11）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11.7 设备部署与启动（wtest V11）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1171" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.7.1 状态判断
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1172" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.7.2 串口启动流程（已验证）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1173" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.7.3 固件校验
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1174" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.7.4 开机自启（尚未实现）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#118" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.8 已知限制与阶段演进
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        对应本项目（索引）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        待填充清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="11-t41-lan">11 T41 摄像头 LAN 直连实践：不经过云端的第二条链路<a class="headerlink" href="#11-t41-lan" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>状态：🟢 已填充（2026-12-04） ｜ 难度：★★☆☆☆
+本章要解决的问题：<strong>前 10 章讲的都是"手机 ↔ 云信令服务器 ↔ 手机"这条链路；T41 摄像头走的是完全不同的路——手机直接 HTTP 访问设备，信令和媒体都不经过 rephone.top。这条路怎么走通？</strong>
+前置阅读：<code>01</code> 章基础概念、<code>04</code> 章 ICE/信令；<code>10</code> 章 10.4.1 的 flutter_webrtc API 对照。</p>
+</blockquote>
+<hr />
+<h2 id="110">11.0 为什么单独开一章：两条链路的本质差异<a class="headerlink" href="#110" title="Permanent link">&para;</a></h2>
+<p>先建立一个重要认知：<strong>同一个 App 里可以同时存在两套 WebRTC 链路，它们互不引用、可并存</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>A：手机 ↔ 手机（既有链路）</th>
+<th>B：手机 ↔ T41 摄像头（本章）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>信令通道</td>
+<td>WebSocket → <code>rephone.top:8086</code></td>
+<td>HTTP → 设备 <code>192.168.1.136:8080</code></td>
+</tr>
+<tr>
+<td>信令协议</td>
+<td>自定义 9 类消息（new/offer/answer/candidate/bye/leave…）</td>
+<td>设备端 5 个 REST 端点（§11.2）</td>
+</tr>
+<tr>
+<td>隧道/中继</td>
+<td>云端转发 + TURN</td>
+<td>无，纯 LAN 直连</td>
+</tr>
+<tr>
+<td>iceServers</td>
+<td>必须有（TURN 动态凭据，见 <code>04</code> §4.0.3）</td>
+<td><strong>空</strong>（只有 host 候选，见 §11.5）</td>
+</tr>
+<tr>
+<td>观看端代码</td>
+<td><code>MonitorViewerPage</code> + <code>signaling.dart</code></td>
+<td><code>T41LivePage</code> + <code>T41CameraClient</code>（全新文件）</td>
+</tr>
+<tr>
+<td>设备角色</td>
+<td>手机当 camera peer</td>
+<td>专用嵌入式设备（wtest 程序）</td>
+</tr>
+<tr>
+<td>鉴权</td>
+<td>JWT + 设备绑定</td>
+<td>无（阶段一接受，见 §11.8）</td>
+</tr>
+</tbody>
+</table>
+<p>两者<strong>不复用、不共享 Session 对象</strong>。这是方案评审时刻意定的隔离策略——改动 T41 不影响手机↔手机的任何既有功能，出问题删新文件即可完全回滚。</p>
+<pre class="mermaid"><code>flowchart LR
+    subgraph 链路A[手机 ↔ 手机]
+        MA[手机 App] -- WSS :8086 --&gt; SRV[flutter-webrtc-server&lt;br/&gt;rephone.top]
+        SRV -- WSS :8086 --&gt; MB[另一台手机 App]
+        MA -. SRTP/UDP 直连或 TURN .-&gt; MB
+    end
+    subgraph 链路B[手机 ↔ T41]
+        MC[手机 App] -- HTTP :8080 --&gt; T41[T41 设备&lt;br/&gt;wtest_v11]
+        T41 -. SRTP/UDP host 直连 .-&gt; MC
+    end</code></pre>
+<hr />
+<h2 id="111">11.1 设备端现状（前提，不是本章实现内容）<a class="headerlink" href="#111" title="Permanent link">&para;</a></h2>
+<p>对接契约来自 T41 设备上的 <code>wtest</code> 程序，代码 <code>t41-workspace/t41_build/wtest.cpp</code>。当前 effective 版本是 <strong>V11</strong>（md5 <code>40823ba1bcd24f04605e844bf1398794</code>），关键事实：</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>设备 IP</td>
+<td><code>192.168.1.136</code></td>
+<td>同一 WiFi 局域网可达</td>
+</tr>
+<tr>
+<td>HTTP 信令端口</td>
+<td><code>:8080</code></td>
+<td>无鉴权</td>
+</tr>
+<tr>
+<td>媒体</td>
+<td>H.264 CBR，15fps</td>
+<td>主摄 1080p/360p 可切，副摄固定 360p</td>
+</tr>
+<tr>
+<td>track 数</td>
+<td>2</td>
+<td><code>stream-0</code> 主摄、<code>stream-1</code> 副摄</td>
+</tr>
+<tr>
+<td>单观看端</td>
+<td>是</td>
+<td>设备端全局单 <code>g_pc</code>，<code>/offer</code> 会销毁旧会话重建</td>
+</tr>
+<tr>
+<td>NAT 穿透</td>
+<td>无</td>
+<td>只有 host candidate，<code>iceServers</code> 为空</td>
+</tr>
+</tbody>
+</table>
+<p>双 track 在 SDP 里的字段（<code>10</code> 章 §10.1 已逐行精读过）：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>a=mid:stream-0   a=ssrc:... cname:t41-main  msid:t41-s0 stream-0
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>a=mid:stream-1   a=ssrc:... cname:t41-sub   msid:t41-s1 stream-1
+</code></pre></div>
+<p><strong>两条 track 用了不同的 msid（<code>t41-s0</code> / <code>t41-s1</code>）</strong>——这是浏览器测试页踩坑后的修复：早期三路共用 msid 时，浏览器把三路归成同一个 <code>MediaStream</code>，每个 <code>&lt;video&gt;</code> 都渲染第一条轨，看起来像"镜头在切换"。App 端按 mid 分流时依赖这个不变量（§11.4）。</p>
+<hr />
+<h2 id="112-5-rest">11.2 信令协议：5 个 REST 端点（唯一契约）<a class="headerlink" href="#112-5-rest" title="Permanent link">&para;</a></h2>
+<p>设备端实现在 <code>wtest.cpp</code> 的 <code>http_thread()</code>。协议极其简单，用 HTTP 代替 WebSocket：</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>请求</th>
+<th>响应</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>GET /offer</code></td>
+<td><code>200 {"type":"offer","sdp":"..."}</code></td>
+<td><strong>每次调用会销毁旧 PeerConnection 并新建</strong>（单观看端语义）</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>POST /answer</code>，body <code>{"sdp":"...","type":"answer"}</code></td>
+<td><code>204</code></td>
+<td>设备收到后才 <code>setRemoteDescription</code> 并开始发流</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>GET /candidates</code></td>
+<td><code>200 [{"candidate":"...","sdpMLineIndex":0,"sdpMid":"&lt;mid&gt;"}]</code></td>
+<td>设备侧 ICE 候选，<strong>轮询获取</strong>，列表是累积的</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>POST /candidates</code>，body <code>{"candidate":"..."}</code></td>
+<td><code>204</code></td>
+<td>App 侧候选上报</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>GET /res?cam=main&amp;res=1080\|360</code></td>
+<td><code>200 {"ok":true,"cam":"main","res":"1080p","chn":0}</code></td>
+<td>主摄分辨率切换，<strong>不重新协商</strong></td>
+</tr>
+</tbody>
+</table>
+<p>tl;dr（给只记结论的人）：<strong>先拿 offer，提交 answer，然后双向交换 candidate，最后出画面。</strong></p>
+<h3 id="1121">11.2.1 三个必须注意的坑<a class="headerlink" href="#1121" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>answer 的 SDP JSON 转义</strong>：设备端解析只处理 <code>\n</code> <code>\r</code> <code>\\</code> <code>\"</code>，App 发送时不要做 <code>\uXXXX</code> 转义。<code>dart:convert</code> 的 <code>jsonEncode</code> 默认不会转义非 ASCII，安全。</li>
+<li><strong>H.264 payload type 以 offer 为准</strong>：设备会自己从 answer 里挑 <code>packetization-mode=1</code> 的 PT，App 端 <code>createAnswer()</code> <strong>不要过滤/重排 H264 变体</strong>（<code>10</code> 章 §10.2.4 的 PT 重编号陷阱在这里反而是禁忌）。</li>
+<li><strong>首次建联时序</strong>：<code>/offer</code> 后设备立即开始 gather 候选 → App 要<strong>先 <code>POST /answer</code>，再开始轮询 <code>/candidates</code></strong>。候选交换与 DTLS 握手并行，通常 1~2 秒出画面。</li>
+</ol>
+<h3 id="1122-res">11.2.2 <code>/res</code> 为什么能零延迟切换<a class="headerlink" href="#1122-res" title="Permanent link">&para;</a></h3>
+<p>设备的主摄有两个编码器常驻（chn0=1080p、chn1=360p），<code>/res</code> 只改"激活通道指针 + RequestIDR"，新 SPS/PPS 随 IDR 帧下发，渲染器自动适应，<strong>不走重新协商</strong>。这与 <code>10</code> 章 §10.2 的"换分辨率要重新 offer/answer"的一般规则不同，属于设备特例。</p>
+<hr />
+<h2 id="113-app">11.3 App 端实现：三个新文件 + 一行入口<a class="headerlink" href="#113-app" title="Permanent link">&para;</a></h2>
+<p>方案阶段一严格限定改动面（隔离保障矩阵见方案文档 §4.6）：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lib/models/t41_camera_info.dart</code></td>
+<td>独立设备模型（host/port/别名），不修改既有 <code>CameraDevice</code></td>
+</tr>
+<tr>
+<td><code>lib/services/t41_camera_client.dart</code></td>
+<td>信令客户端，纯 Dart，不 import <code>signaling.dart</code></td>
+</tr>
+<tr>
+<td><code>lib/pages/t41_live_page.dart</code></td>
+<td>双画面直播页 + IP 输入 + 分辨率切换</td>
+</tr>
+<tr>
+<td><code>lib/pages/general_settings_page.dart</code></td>
+<td><strong>唯一修改的既有文件</strong>：新增一行入口</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1131">11.3.1 客户端会话状态机<a class="headerlink" href="#1131" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">enum</span><span class="w"> </span><span class="n">T41ConnectionState</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">idle</span><span class="p">,</span><span class="w"> </span><span class="n">connecting</span><span class="p">,</span><span class="w"> </span><span class="n">connected</span><span class="p">,</span><span class="w"> </span><span class="n">reconnecting</span><span class="p">,</span><span class="w"> </span><span class="n">failed</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>客户端不是一次性调用，而是一个有生命周期的会话对象：<code>connect()</code> 建链 → ICE <code>connected</code> 时上报状态 → 断线时 <code>_scheduleReconnect()</code> 退避重连（2/4/6/10 秒封顶） → <code>dispose()</code> 彻底释放。</p>
+<p>generation 令牌防竞态：每次建链递增 <code>_generation</code>，异步回调（HTTP 响应、ICE 状态、候选轮询）都检查 <code>gen == _generation</code>，过期的一律忽略。这是重连场景下避免"旧会话的迟到回调污染新会话"的标准手法。</p>
+<h3 id="1132">11.3.2 候选上报的时序修正<a class="headerlink" href="#1132" title="Permanent link">&para;</a></h3>
+<p><code>flutter_webrtc</code> 在 <code>setLocalDescription()</code> 后可能立刻 gather 出候选，而设备要到 <code>POST /answer</code> 才有 remoteDescription。若在 answer 之前上报，设备的 <code>addRemoteCandidate</code> 会失败。所以客户端把 App 侧候选先缓存，answer POST 成功后再统一 flush：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">pc</span><span class="p">.</span><span class="n">onIceCandidate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">candidate</span><span class="p">)</span><span class="w"> </span><span class="kd">async</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="kd">final</span><span class="w"> </span><span class="n">cand</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">candidate</span><span class="p">.</span><span class="n">candidate</span><span class="p">;</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cand</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">cand</span><span class="p">.</span><span class="n">isEmpty</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">_answerPosted</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="n">_pendingLocalCandidates</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="n">cand</span><span class="p">);</span><span class="w">   </span><span class="c1">// 先缓存</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="kd">await</span><span class="w"> </span><span class="n">_postLocalCandidate</span><span class="p">(</span><span class="n">cand</span><span class="p">,</span><span class="w"> </span><span class="n">gen</span><span class="p">);</span><span class="w">  </span><span class="c1">// answer 后上报</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">};</span>
+</code></pre></div>
+<p>设备侧 <code>/candidates</code> 返回的是<strong>累积列表</strong>，必须按 candidate 字符串去重（<code>Set.add()</code> 返回 false 表示重复）：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">_seenDeviceCandidates</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="n">cand</span><span class="p">))</span><span class="w"> </span><span class="k">continue</span><span class="p">;</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kd">await</span><span class="w"> </span><span class="n">_pc</span><span class="o">?</span><span class="p">.</span><span class="n">addCandidate</span><span class="p">(</span><span class="n">RTCIceCandidate</span><span class="p">(</span><span class="n">cand</span><span class="p">,</span><span class="w"> </span><span class="n">mid</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">));</span>
+</code></pre></div>
+<blockquote>
+<p>注：<code>flutter_webrtc</code> 1.6.0 的 API 是 <code>addCandidate()</code>，不是 <code>addIceCandidate()</code>；<code>MediaStream</code> 是抽象类，不能用 <code>MediaStream()</code> 新建。这两处是照着文档骨架写时最容易踩的编译错误。</p>
+</blockquote>
+<hr />
+<h2 id="114-ontrack-mid">11.4 onTrack 按 mid 分流：主摄 / 副摄<a class="headerlink" href="#114-ontrack-mid" title="Permanent link">&para;</a></h2>
+<p>设备 offer 有两条 <code>m=video</code>（mid = <code>stream-0</code> / <code>stream-1</code>），App 端按 mid 把轨绑到对应 renderer：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">event</span><span class="p">.</span><span class="n">transceiver</span><span class="o">?</span><span class="p">.</span><span class="n">mid</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">''</span><span class="p">;</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kd">final</span><span class="w"> </span><span class="n">isMain</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s1">'stream-0'</span><span class="p">;</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="kd">final</span><span class="w"> </span><span class="n">isSub</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">mid</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s1">'stream-1'</span><span class="p">;</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="kd">final</span><span class="w"> </span><span class="n">renderer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">isMain</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">_mainRenderer</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">_subRenderer</span><span class="p">;</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">renderer</span><span class="o">?</span><span class="p">.</span><span class="n">srcObject</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">event</span><span class="p">.</span><span class="n">streams</span><span class="p">[</span><span class="m">0</span><span class="p">];</span>
+</code></pre></div>
+<p>两个必须显式处理的点：</p>
+<ol>
+<li><strong>必须 Unified-Plan</strong>：Android/iOS 原生层只在 <code>sdpSemantics == unified-plan</code> 时才把 <code>transceiver.mid</code> 填进 <code>onTrack</code> 事件。所以 <code>createPeerConnection</code> 必须显式传 <code>{'sdpSemantics': 'unified-plan'}</code>（本手册 <code>12</code> 章 §12.1 讲这个参数怎么穿透到原生）。</li>
+<li><strong>msid 兜底</strong>：万一某些平台 <code>transceiver</code> 为 null，用 stream id 后缀兜底（<code>t41-s0</code> → 主摄，<code>t41-s1</code> → 副摄）。设备端已保证 msid 唯一，所以 <code>event.streams[0]</code> 不会串流。</li>
+</ol>
+<blockquote>
+<p>若 <code>event.streams</code> 为空，只能跳过：native 渲染按 <code>streamId</code> 查找远端轨，Dart 侧新建 <code>MediaStream</code> 无法兜底（它是抽象类）。</p>
+</blockquote>
+<hr />
+<h2 id="115-t41-iceservers">11.5 为什么 T41 链路的 iceServers 是空的<a class="headerlink" href="#115-t41-iceservers" title="Permanent link">&para;</a></h2>
+<p><code>signaling.dart</code> 云端链路必须配置 TURN（<code>04</code> §4.0.3）；T41 客户端的 <code>createPeerConnection</code> 却只有 <code>sdpSemantics</code>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">pc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">createPeerConnection</span><span class="p">(</span><span class="o">&lt;</span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="kt">dynamic</span><span class="o">&gt;</span><span class="p">{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="s1">'sdpSemantics'</span><span class="o">:</span><span class="w"> </span><span class="s1">'unified-plan'</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p">});</span>
+</code></pre></div>
+<p>这不是遗漏，而是网络模型决定：</p>
+<ul>
+<li>LAN 内两端都有 <code>192.168.x.x</code> 地址，<strong>host candidate 直连</strong>即可，无需 STUN 发现公网地址、无需 TURN 中继</li>
+<li>设备端 <code>wtest.cpp</code> 本身也没有配置任何 ICE server，只 gather host candidate</li>
+<li>云端 TURN 凭据属于账号体系（<code>/api/turn</code> 动态签发、带 TTL），设备 :8080 这套 HTTP 信令没有获取/校验通道</li>
+</ul>
+<p><code>iceServers</code> 的作用边界见 <code>12</code> 章 §12.1——它只描述外部反射/中继服务器，<strong>不包含任何本地 IP</strong>；LAN 地址是 ICE 枚举本机网卡得到的，与配置无关。</p>
+<hr />
+<h2 id="116-ios-android-http">11.6 iOS / Android 明文 HTTP 配置<a class="headerlink" href="#116-ios-android-http" title="Permanent link">&para;</a></h2>
+<p>信令走 <code>http://192.168.1.136:8080</code>（非 HTTPS），需放行明文：</p>
+<ul>
+<li><strong>Android</strong>：<code>android/app/src/main/AndroidManifest.xml</code> 的 <code>&lt;application&gt;</code> 加 <code>android:usesCleartextTraffic="true"</code>（本项目已有）</li>
+<li><strong>iOS</strong>：<code>ios/Runner/Info.plist</code> 加：
+  <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">&lt;key&gt;</span>NSAppTransportSecurity<span class="nt">&lt;/key&gt;</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nt">&lt;dict&gt;</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">&lt;key&gt;</span>NSAllowsLocalNetworking<span class="nt">&lt;/key&gt;</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="nt">&lt;true/&gt;</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nt">&lt;/dict&gt;</span>
+</code></pre></div></li>
+</ul>
+<p>纯观看端，<strong>不需要摄像头/麦克风权限</strong>。</p>
+<hr />
+<h2 id="117-wtest-v11">11.7 设备部署与启动（wtest V11）<a class="headerlink" href="#117-wtest-v11" title="Permanent link">&para;</a></h2>
+<p>这一节是操作手册，与协议实现无关，但排障时经常需要。</p>
+<h3 id="1171">11.7.1 状态判断<a class="headerlink" href="#1171" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ping<span class="w"> </span><span class="m">192</span>.168.1.136<span class="w">                      </span><span class="c1"># 设备网络是否在线</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>nc<span class="w"> </span>-z<span class="w"> </span>-G<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="m">192</span>.168.1.136<span class="w"> </span><span class="m">23</span><span class="w">             </span><span class="c1"># telnet 是否开放</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>curl<span class="w"> </span>-m<span class="w"> </span><span class="m">3</span><span class="w"> </span>http://192.168.1.136:8080/<span class="w">    </span><span class="c1"># 200 = wtest 在跑；Connection refused = 没启动</span>
+</code></pre></div>
+<p>区分两种情况：<strong>ping 通但 8080 refused</strong> = 设备在线、<code>wtest</code> 未运行（最常见，因为 <code>/tmp</code> 重启即清空且无开机自启）。</p>
+<h3 id="1172">11.7.2 串口启动流程（已验证）<a class="headerlink" href="#1172" title="Permanent link">&para;</a></h3>
+<p>本机串口设备 <code>/dev/cu.usbmodemFX2348N1</code>，用仓库现成驱动（无需登录密码）：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">cd</span><span class="w"> </span>t41-workspace
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># 1) 先确认状态</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>python3<span class="w"> </span>scripts/t41_serial.py<span class="w"> </span>--baud<span class="w"> </span><span class="m">115200</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--login<span class="w"> </span>root<span class="w"> </span>--timeout<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span>-c<span class="w"> </span><span class="s1">'ps | grep wtest'</span><span class="w"> </span>-c<span class="w"> </span><span class="s1">'ls -l /tmp/wtest*'</span><span class="w"> </span>-c<span class="w"> </span><span class="s1">'tail -15 /data/wtest.log'</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># 2) Mac 起临时 HTTP 服务（若 :9999 已在跑且服务 t41_build 目录，可跳过）</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="nb">cd</span><span class="w"> </span>t41_build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>http.server<span class="w"> </span><span class="m">9999</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="c1"># 3) 设备下载固件 + 派生器，启动</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>python3<span class="w"> </span>scripts/t41_serial.py<span class="w"> </span>--baud<span class="w"> </span><span class="m">115200</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--login<span class="w"> </span>root<span class="w"> </span>--timeout<span class="w"> </span><span class="m">90</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span>-c<span class="w"> </span><span class="s1">'cd /tmp'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span>-c<span class="w"> </span><span class="s1">'wget http://&lt;mac-ip&gt;:9999/wtest_v11'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">  </span>-c<span class="w"> </span><span class="s1">'wget http://&lt;mac-ip&gt;:9999/spawn'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="w">  </span>-c<span class="w"> </span><span class="s1">'chmod +x /tmp/wtest_v11 /tmp/spawn'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="w">  </span>-c<span class="w"> </span><span class="s1">'/tmp/spawn /tmp/wtest_v11 /tmp/wtest_out.log'</span>
+</code></pre></div>
+<p><code>&lt;mac-ip&gt;</code> 用 <code>ipconfig getifaddr en0</code> 获取（实测 <code>192.168.1.138</code>）。</p>
+<p><strong>为什么必须用 <code>spawn</code></strong>：板上没有 <code>nohup</code>/<code>setsid</code>，telnet/串口启动的后台进程会随会话关闭被 SIGHUP 杀掉。<code>spawn.c</code> 用 double-fork + setsid 让孙进程托孤给 init，并把 stdout/stderr 重定向到日志文件，进程才能常驻。</p>
+<p><strong>验证成功</strong>：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>ps<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>wtest<span class="w">                          </span><span class="c1"># 看到 /tmp/wtest_v11 /tmp/wtest_out.log</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>tail<span class="w"> </span>-8<span class="w"> </span>/data/wtest.log<span class="w">                  </span><span class="c1"># 最后一行应为 [http] listening :8080</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://192.168.1.136:8080/offer<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="s1">'import sys,json;d=json.load(sys.stdin);print(d["type"],d["sdp"].count("m=video"))'</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># 期望：offer 2</span>
+</code></pre></div>
+<blockquote>
+<p>注意：<code>GET /offer</code> 会销毁设备端旧会话重建，验证时若已有观看端会把它顶掉。</p>
+</blockquote>
+<h3 id="1173">11.7.3 固件校验<a class="headerlink" href="#1173" title="Permanent link">&para;</a></h3>
+<p>V11 二进制 <code>t41_build/wtest_v11</code>（4.52 MB）的 md5：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>40823ba1bcd24f04605e844bf1398794
+</code></pre></div>
+<p>下载到设备后可用 <code>md5sum /tmp/wtest_v11</code> 比对，避免半截文件。</p>
+<h3 id="1174">11.7.4 开机自启（尚未实现）<a class="headerlink" href="#1174" title="Permanent link">&para;</a></h3>
+<p><code>wtest</code> 目前<strong>没有开机自启</strong>。设备再重启后 <code>/tmp</code> 清空，需要重复 §11.7.2。长期方案：把固件和 <code>spawn</code> 落到 <code>/data</code>，改 rcS 用 <code>wtest_v11</code> 替换原 <code>rp_daemon</code> 行（文档 <code>T41_WEBRTC_对接上下文.md</code> §I.6 待办项③）。</p>
+<hr />
+<h2 id="118">11.8 已知限制与阶段演进<a class="headerlink" href="#118" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>限制</th>
+<th>影响</th>
+<th>计划</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>单观看端</td>
+<td>第二个手机 <code>/offer</code> 会顶掉第一个</td>
+<td>阶段三改多 PeerConnection；阶段一 App 退出即 <code>dispose()</code> 释放</td>
+</tr>
+<tr>
+<td>2</td>
+<td>无鉴权</td>
+<td>同 WiFi 任何人可看</td>
+<td>阶段三加 Token</td>
+</tr>
+<tr>
+<td>3</td>
+<td>仅 LAN</td>
+<td>出门看不到</td>
+<td>阶段二：设备以 WS peer 接入 <code>rephone.top</code>，复用云端绑定/推送/TURN</td>
+</tr>
+<tr>
+<td>4</td>
+<td>明文 HTTP</td>
+<td>局域网可嗅探</td>
+<td>阶段三与鉴权一并处理</td>
+</tr>
+<tr>
+<td>5</td>
+<td>副摄固定 360p</td>
+<td>无高清档</td>
+<td>设备端 chn4 实验</td>
+</tr>
+<tr>
+<td>6</td>
+<td>重启需手工启动</td>
+<td>见 §11.7.4</td>
+<td>rcS 开机自启</td>
+</tr>
+</tbody>
+</table>
+<p>阶段二（外网观看）推荐路径 <strong>b1</strong>：设备端用 libdatachannel 的 <code>rtc::WebSocket</code> 实现信令客户端，以"摄像头 peer"身份接入现有 <code>flutter-webrtc-server</code>，App 端 <code>MonitorViewerPage</code> 基本复用，只需按 mid 扩展成双画面。届时 iceServers 才会换成服务器下发的 TURN 凭据——即 <code>signaling.dart</code> 现有那套。</p>
+<hr />
+<h2 id="_1">对应本项目（索引）<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<ul>
+<li>App 端：<code>rephone-security/lib/services/t41_camera_client.dart</code>（客户端）、<code>lib/pages/t41_live_page.dart</code>（双画面页）、<code>lib/models/t41_camera_info.dart</code>（模型）</li>
+<li>入口：<code>rephone-security/lib/pages/general_settings_page.dart</code> 新增一行「局域网摄像头（T41）」</li>
+<li>本地存储：<code>t41_last_host</code>（键名统一 <code>t41_</code> 前缀，无既有键碰撞）</li>
+<li>设备端：<code>t41-workspace/t41_build/wtest.cpp</code>（<code>http_thread()</code> / <code>handle_init()</code>）、<code>spawn.c</code>、<code>wtest_v11</code></li>
+<li>部署驱动：<code>t41-workspace/scripts/t41_serial.py</code>（串口 exec）</li>
+<li>方案原文：<code>rephone-security/doc/T41_摄像头App对接方案.md</code>；设备端全史：<code>rephone-security/doc/T41_WEBRTC_对接上下文.md</code> §I.6</li>
+<li>关联章节：<code>04</code>（ICE/信令通用机制）、<code>10</code> §10.1/10.4（SDP 与双端 API 对照）、<code>12</code>（iceServers 跨层解析与 ICE 选路内部）</li>
+</ul>
+<h2 id="_2">待填充清单<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[x] 11.0 两条链路差异与隔离策略</li>
+<li>[x] 11.1 设备现状与双 track/msid</li>
+<li>[x] 11.2 REST 协议与三个坑</li>
+<li>[x] 11.3 App 端实现要点</li>
+<li>[x] 11.4 onTrack 分流</li>
+<li>[x] 11.5 空 iceServers 的原因</li>
+<li>[x] 11.6 明文 HTTP 配置</li>
+<li>[x] 11.7 设备部署与启动（串口流程已实测）</li>
+<li>[x] 11.8 限制与阶段演进</li>
+<li>[ ] 11.7.4 开机自启实测</li>
+<li>[ ] 阶段二 b1（设备 WS 接入）落地后补新链路</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 WebRTC 伴随手册
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.top", "navigation.tracking", "content.code.copy", "content.code.annotate", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+      
+    
+  </body>
+</html>
